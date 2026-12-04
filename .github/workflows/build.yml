@@ -7,7 +7,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q KyznExam.zip
+      - name: Cek isi repo dan buka zip
+        run: |
+          ls -la
+          for z in ./*.zip; do unzip -q -o "$z"; done
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -15,9 +18,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - run: gradle assembleDebug
-        working-directory: KyznExam
+      - name: Build
+        run: |
+          D=$(dirname "$(find . -name settings.gradle -not -path './.git/*' | head -n1)")
+          cd "$D"
+          gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: KyznExam-apk
-          path: KyznExam/app/build/outputs/apk/debug/app-debug.apk
+          path: '**/app-debug.apk'
